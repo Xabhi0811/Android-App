@@ -1,26 +1,14 @@
-package com.example.andr_lab3
+package com.example.checkedexample
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import android.os.Handler
-import android.os.Looper
-import android.widget.Button
-import android.widget.TextView
+import android.widget.CheckedTextView
+import android.widget.Toast
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var tvTimer: TextView
-    private lateinit var btnStart: Button
-    private lateinit var btnStop: Button
-    private lateinit var btnReset: Button
-
-    private var seconds = 0
-    private var running = false
-    private var wasRunning = false
-    private val handler = Handler(Looper.getMainLooper())
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -31,63 +19,28 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        tvTimer = findViewById(R.id.tvTimer)
-        btnStart = findViewById(R.id.btnStart)
-        btnStop = findViewById(R.id.btnStop)
-        btnReset = findViewById(R.id.btnReset)
+        val checkedTextView: CheckedTextView = findViewById(R.id.checkedTextView)
 
-        // Start button
-        btnStart.setOnClickListener {
-            if (!running) {
-                running = true
-            }
-        }
+        checkedTextView.isChecked = false
 
-        // Stop button
-        btnStop.setOnClickListener {
-            running = false
-        }
+        checkedTextView.setCheckMarkDrawable(android.R.drawable.checkbox_off_background)
 
-        // Reset button
-        btnReset.setOnClickListener {
-            running = false
-            seconds = 0
-            updateTimerText()
-        }
+        checkedTextView.setOnClickListener{
+            checkedTextView.isChecked = !checkedTextView.isChecked
 
-        runTimer()
-    }
+            checkedTextView.setCheckMarkDrawable(
+                if(checkedTextView.isChecked)
+                    android.R.drawable.checkbox_on_background
+                else
+                    android.R.drawable.checkbox_off_background
+            )
 
-    private fun runTimer() {
-        handler.post(object : Runnable {
-            override fun run() {
-                updateTimerText()
-                if (running) {
-                    seconds++
-                }
-                handler.postDelayed(this, 1000)
-            }
-        })
-    }
+            val msg = if (checkedTextView.isChecked)
+                "View is: checked"
+            else
+                "View is: unchecked"
 
-    private fun updateTimerText() {
-        val hours = seconds / 3600
-        val minutes = (seconds % 3600) / 60
-        val secs = seconds % 60
-        val time = String.format("%02d:%02d:%02d", hours, minutes, secs)
-        tvTimer.text = time
-    }
-
-    override fun onPause() {
-        super.onPause()
-        wasRunning = running
-        running = false
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (wasRunning) {
-            running = true
+            Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
         }
     }
 }
