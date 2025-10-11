@@ -17,7 +17,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnReset: Button
 
     private var seconds = 0
-    private var running =false
+    private var running = false
+    private var wasRunning = false
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,38 +36,58 @@ class MainActivity : AppCompatActivity() {
         btnStop = findViewById(R.id.btnStop)
         btnReset = findViewById(R.id.btnReset)
 
+        // Start button
         btnStart.setOnClickListener {
-            if(!running){
-                running=true
-                runTimer()
+            if (!running) {
+                running = true
             }
         }
 
+        // Stop button
         btnStop.setOnClickListener {
             running = false
         }
 
+        // Reset button
         btnReset.setOnClickListener {
             running = false
             seconds = 0
-            tvTimer.text="00:00:00"
+            updateTimerText()
         }
+
+        runTimer()
     }
+
     private fun runTimer() {
         handler.post(object : Runnable {
             override fun run() {
-                val hours = seconds/3600
-                val minutes = (seconds%3600) / 60
-                val secs = seconds%60
-
-                val time = String.format("%02d:%02d:%02d",hours,minutes,secs)
-                tvTimer.text = time
-
-                if(running){
+                updateTimerText()
+                if (running) {
                     seconds++
                 }
                 handler.postDelayed(this, 1000)
             }
         })
+    }
+
+    private fun updateTimerText() {
+        val hours = seconds / 3600
+        val minutes = (seconds % 3600) / 60
+        val secs = seconds % 60
+        val time = String.format("%02d:%02d:%02d", hours, minutes, secs)
+        tvTimer.text = time
+    }
+
+    override fun onPause() {
+        super.onPause()
+        wasRunning = running
+        running = false
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (wasRunning) {
+            running = true
+        }
     }
 }
